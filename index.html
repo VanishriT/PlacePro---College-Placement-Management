@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlacePro – College Placement Management System</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Chart.js CDN for Interactive Placement Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="h-full flex flex-col antialiased text-slate-800 bg-slate-50 selection:bg-indigo-500 selection:text-white">
+
+  <!-- ================= TOP PERSONA DEMO SWITCHER BAR ================= -->
+  <div id="persona-switcher-bar" class="persona-bar bg-slate-900 border-b border-slate-800 text-white z-40 relative">
+    <!-- Populated dynamically by AppController -->
+  </div>
+
+  <!-- ================= APP HEADER / NAVBAR ================= -->
+  <header class="glass-nav sticky top-0 z-30 px-4 lg:px-8 py-3.5 flex items-center justify-between transition-all">
+    <!-- Left: Brand Logo & Mobile Toggle -->
+    <div class="flex items-center gap-3">
+      <button onclick="window.App.toggleMobileMenu()" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition focus:outline-none" aria-label="Toggle Navigation">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+      </button>
+
+      <a href="#dashboard" class="flex items-center gap-2.5 group">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center text-white text-lg font-black shadow-md shadow-indigo-600/30 group-hover:scale-105 transition">
+          P
+        </div>
+        <div>
+          <span class="text-lg font-black tracking-tight text-slate-900 flex items-center gap-1.5">
+            PlacePro <span class="text-[10px] uppercase font-extrabold bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded">v1.0</span>
+          </span>
+          <span class="text-[10px] text-slate-400 font-semibold block leading-none">College Placement Cell</span>
+        </div>
+      </a>
+    </div>
+
+    <!-- Right: Quick Global Search, Notifications Bell & Role Badge -->
+    <div class="flex items-center gap-3">
+      
+      <!-- Notifications Bell -->
+      <div class="relative">
+        <button onclick="window.App.toggleNotificationDrawer()" class="p-2.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-indigo-600 hover:bg-slate-50 transition relative shadow-sm" aria-label="Notifications">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+          <span id="navbar-notif-badge" class="hidden absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center shadow-md animate-pulse">0</span>
+        </button>
+      </div>
+
+      <!-- Quick Action: Switch to Student / Admin or Register -->
+      <button onclick="window.App.openRegisterModal()" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 transition border border-indigo-200/60">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path></svg>
+        Register Student
+      </button>
+
+    </div>
+  </header>
+
+  <!-- ================= MAIN APP BODY WITH SIDEBAR & VIEWPORT ================= -->
+  <div class="flex-1 flex max-w-7xl w-full mx-auto px-4 lg:px-8 py-6 gap-6">
+    
+    <!-- DESKTOP SIDEBAR -->
+    <aside class="hidden lg:flex flex-col justify-between w-64 flex-shrink-0 space-y-6">
+      <div class="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-sm space-y-6">
+        <div>
+          <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider px-3 mb-2 block">Main Navigation</span>
+          <nav id="sidebar-nav-links" class="space-y-1">
+            <!-- Injected dynamically based on Role -->
+          </nav>
+        </div>
+
+        <!-- User Snippet in Sidebar -->
+        <div id="sidebar-user-snippet" class="pt-4 border-t border-slate-100">
+          <!-- Injected dynamically -->
+        </div>
+      </div>
+
+      <!-- College Placement Helpcard -->
+      <div class="bg-gradient-to-br from-indigo-500 to-purple-600 rounded-3xl p-5 text-white shadow-lg space-y-2">
+        <span class="text-xl">🏛️</span>
+        <h4 class="font-bold text-xs uppercase tracking-wider">Placement Support</h4>
+        <p class="text-[11px] text-indigo-100 leading-relaxed">Need help with resume verification or drive schedule? Contact Central Cell.</p>
+        <a href="mailto:placement@placepro.edu" class="inline-block pt-1 text-[11px] font-bold underline text-white">tpo@placepro.edu</a>
+      </div>
+    </aside>
+
+    <!-- MAIN VIEWPORT -->
+    <main id="main-content" class="flex-1 min-w-0">
+      <!-- Dynamic Page Content Injected here -->
+    </main>
+
+  </div>
+
+  <!-- ================= MOBILE DRAWER NAVIGATION ================= -->
+  <div id="mobile-drawer" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm lg:hidden flex">
+    <div class="w-72 bg-white h-full p-6 shadow-2xl flex flex-col justify-between space-y-6">
+      <div>
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-black flex items-center justify-center text-sm">P</div>
+            <span class="font-black text-slate-900 text-base">PlacePro Navigation</span>
+          </div>
+          <button onclick="window.App.toggleMobileMenu()" class="p-1 text-slate-400 hover:text-slate-700">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
+        </div>
+        <nav id="mobile-drawer-links" class="space-y-1" onclick="window.App.toggleMobileMenu()">
+          <!-- Injected dynamically -->
+        </nav>
+      </div>
+
+      <div class="pt-4 border-t border-slate-100">
+        <button onclick="window.Auth.logout(); window.App.toggleMobileMenu();" class="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+          Log Out
+        </button>
+      </div>
+    </div>
+    <div class="flex-1" onclick="window.App.toggleMobileMenu()"></div>
+  </div>
+
+  <!-- ================= NOTIFICATION DRAWER ================= -->
+  <div id="notification-drawer" class="hidden fixed inset-0 z-50 overflow-hidden">
+    <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity" onclick="window.App.toggleNotificationDrawer()"></div>
+    <div class="fixed inset-y-0 right-0 max-w-full flex pl-10">
+      <div class="w-screen max-w-md bg-white shadow-2xl flex flex-col justify-between">
+        
+        <!-- Header -->
+        <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🔔</span>
+            <h3 class="font-bold text-slate-900 text-base">Placement Notifications</h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="window.UI.markAllNotificationsRead()" class="text-xs font-semibold text-indigo-600 hover:underline">Mark all read</button>
+            <button onclick="window.App.toggleNotificationDrawer()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- List -->
+        <div id="notifications-list" class="flex-1 overflow-y-auto p-6 space-y-3">
+          <!-- Injected dynamically -->
+        </div>
+
+        <!-- Footer -->
+        <div class="p-4 border-t border-slate-100 bg-slate-50 text-center">
+          <span class="text-[11px] text-slate-400">PlacePro Notification Dispatcher • Real-time alerts</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= GLOBAL MODALS ================= -->
+
+  <!-- Modal 1: Job Details & Eligibility Breakdown -->
+  <div id="modal-job-details" class="hidden fixed inset-0 z-50 items-center justify-center p-4 modal-overlay overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 lg:p-8 shadow-2xl relative my-8 animate-fade-in">
+      <button onclick="window.UI.closeModal('modal-job-details')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-700">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+      <div id="job-detail-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Create Campus Drive / Job -->
+  <div id="modal-create-job" class="hidden fixed inset-0 z-50 items-center justify-center p-4 modal-overlay overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 lg:p-8 shadow-2xl relative my-8 animate-fade-in">
+      <button onclick="window.UI.closeModal('modal-create-job')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-700">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+      <h2 class="text-lg font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100">Post New Campus Recruitment Drive</h2>
+      <div id="create-job-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Add Hiring Company -->
+  <div id="modal-add-company" class="hidden fixed inset-0 z-50 items-center justify-center p-4 modal-overlay overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 lg:p-8 shadow-2xl relative my-8 animate-fade-in">
+      <button onclick="window.UI.closeModal('modal-add-company')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-700">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+      <h2 class="text-lg font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100">Add Corporate Hiring Partner</h2>
+      <div id="add-company-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Schedule Interview Slot -->
+  <div id="modal-schedule-interview" class="hidden fixed inset-0 z-50 items-center justify-center p-4 modal-overlay overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 lg:p-8 shadow-2xl relative my-8 animate-fade-in">
+      <button onclick="window.UI.closeModal('modal-schedule-interview')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-700">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+      <h2 class="text-lg font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100">Schedule Candidate Interview Round</h2>
+      <div id="schedule-interview-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal 5: Student Profile Dossier (Admin View) -->
+  <div id="modal-student-profile" class="hidden fixed inset-0 z-50 items-center justify-center p-4 modal-overlay overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 lg:p-8 shadow-2xl relative my-8 animate-fade-in">
+      <button onclick="window.UI.closeModal('modal-student-profile')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-700">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+      <div id="student-profile-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal 6: Register Student -->
+  <div id="modal-register-student" class="hidden fixed inset-0 z-50 items-center justify-center p-4 modal-overlay overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 lg:p-8 shadow-2xl relative my-8 animate-fade-in">
+      <button onclick="window.UI.closeModal('modal-register-student')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-700">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+      <h2 class="text-lg font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100">Student Placement Registration</h2>
+      <div id="register-student-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal 7: Generic Confirmation Dialog -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 items-center justify-center p-4 modal-overlay">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-4 animate-fade-in">
+      <h3 id="confirm-title" class="text-base font-bold text-slate-900">Confirm Action</h3>
+      <p id="confirm-message" class="text-xs text-slate-600 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+        <button onclick="window.UI.closeModal('modal-confirm')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition">
+          Cancel
+        </button>
+        <button id="confirm-action-btn" class="px-5 py-2 rounded-xl text-xs font-bold text-white transition">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Application Scripts -->
+  <script src="js/db.js"></script>
+  <script src="js/eligibility.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/student.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
